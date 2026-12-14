@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { createEntry, getDay, getPlan, toggleToday } from '../src/tracker.js'
+import { closePastDays, createEntry, getDay, getPlan, getStats, toggleToday } from '../src/tracker.js'
 
 const monday = '2026-12-14'
 const habit = {
@@ -58,5 +58,37 @@ test('из пятницы и среды выбирает только ближа
     current: [],
     tomorrow: [],
     upcoming: [{ entry, date: '2026-12-16' }],
+  })
+})
+
+test('сохраняет отметку при исключении и возврате понедельника в расписание', () => {
+  const done = toggleToday(createEntry(habit, 'h1', monday), monday)
+  const excluded = { ...done, schedule: { mode: 'weekdays', days: [3] } }
+  expect(getDay(excluded, monday, monday)).toEqual({ planned: false, completed: 1 })
+  expect(getStats(excluded, monday).completed).toBe(0)
+
+  const restored = { ...excluded, schedule: { mode: 'weekdays', days: [1, 3] } }
+  expect(getDay(restored, monday, monday)).toEqual({ planned: true, completed: 1 })
+  expect(getStats(restored, monday).completed).toBe(1)
+})
+
+test('округляет два выполнения из трёх плановых дней до 67%', () => {
+  const first = toggleToday(createEntry(habit, 'h1', monday), monday)
+  const second = toggleToday(first, '2026-12-15')
+  const wednesday = '2026-12-16'
+  const entry = closePastDays(second, wednesday)
+
+  expect(getStats(entry, wednesday)).toEqual({ completed: 2, planned: 3, percentage: 67 })
+})
+
+test('повторная обработка прошедших дней не дублирует и не меняет историю', () => {
+  const done = toggleToday(createEntry(habit, 'h1', monday), monday)
+  const once = closePastDays(done, '2026-12-16')
+  const twice = closePastDays(once, '2026-12-16')
+
+  expect(twice.closedThrough).toBe('2026-12-15')
+  expect(twice.days).toEqual({
+    '2026-12-14': { planned: true, completed: 1 },
+    '2026-12-15': { planned: true, completed: 0 },
   })
 })
