@@ -1,4 +1,4 @@
-import { ActionIcon, Checkbox, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Button, Checkbox, Group, UnstyledButton } from '@mantine/core'
 import { CalendarDays, Check, ListTodo, Plus } from 'lucide-react'
 import { HabitCircle } from './HabitCircle.jsx'
 import { formatDate, formatShortDate } from './dates.js'
@@ -46,7 +46,7 @@ function FutureSection({ title, rows, today, onOpen }) {
   )
 }
 
-export function Dashboard({ entries, today, onOpen, onNewHabit, onAdd, onToggle }) {
+export function Dashboard({ entries, today, onOpen, onNewHabit, onAdd, onToggle, onExit }) {
   const { current, tomorrow, upcoming } = getPlan(entries, today)
   const completeCount = current.filter(({ entry }) => getDay(entry, today, today).completed === 1).length
 
@@ -57,10 +57,13 @@ export function Dashboard({ entries, today, onOpen, onNewHabit, onAdd, onToggle 
           <span className="dashboard-mark" aria-hidden="true"><Check size={23} strokeWidth={2.75} /></span>
           <h1>Мои привычки</h1>
         </div>
-        <time className="dashboard-date" dateTime={today}>
-          <CalendarDays size={17} aria-hidden="true" />
-          {formatDate(today)}
-        </time>
+        <Group gap="xs">
+          <time className="dashboard-date" dateTime={today}>
+            <CalendarDays size={17} aria-hidden="true" />
+            {formatDate(today)}
+          </time>
+          <Button size="xs" variant="subtle" onClick={onExit}>Выйти</Button>
+        </Group>
       </header>
 
       <section className="habit-strip" aria-labelledby="habit-strip-title">

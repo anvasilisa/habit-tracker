@@ -13,7 +13,7 @@ export function Login({ onEnter }) {
     if (!fields.get('login').trim()) nextErrors.login = 'Введите логин'
     if (!fields.get('password').trim()) nextErrors.password = 'Введите пароль'
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length === 0) onEnter()
+    if (Object.keys(nextErrors).length === 0) onEnter(fields.get('login'))
   }
 
   return (
@@ -40,7 +40,7 @@ export function Login({ onEnter }) {
         </div>
         <div className="login-panel">
           <h2>Вход</h2>
-          <p>Для демонстрационного входа подойдут любые логин и пароль.</p>
+          <p>Демонстрационный вход. Записи хранятся в этом браузере отдельно для каждого логина. Пароль не проверяется, данные не защищены.</p>
           <form onSubmit={handleSubmit} noValidate autoComplete="off">
             <TextInput
               label="Логин"
